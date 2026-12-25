@@ -189,3 +189,9 @@ Diese drei Tests habe ich selbst im Programm durchgeführt. Die Rechenwege stehe
   - Die Isometrie bleibt nicht mehr an der Maus hängen, wenn das Loslassen verpasst wird.
   - Test 8 nennt alle Eingaben, und die Zufallstests stehen im Projektordner.
 - **Grund:** Der Sparrenquerschnitt soll alle Nachweise erfüllen, und jeder soll die Tests wiederholen können.
+
+### 25.12.2026: Neuer Name „Bauingenieurassistent“
+- **Vorher:** Das Programm hieß „Dachplaner“.
+- **Auftrag an den Agenten:** „Mir gefällt Dachplaner-Name nicht. Nenne das jetzt Bauingenieurassistent. Ich will mein Projekt weiterentwickeln und nicht nur Dachmanager, sondern auch alle anderen.“
+- **Nachher:** Das Programm heißt „Bauingenieurassistent“. Die Dachberechnung ist sein erster Bereich „Dach“. An der Berechnung hat sich nichts geändert.
+- **Grund:** Das Programm soll später mehr können als Dächer, dazu passt der alte Name nicht.

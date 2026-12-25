@@ -1,4 +1,4 @@
-// Berechnung des Dachplaners: Satteldach, Pultdach, Walmdach und Zeltdach als Pfettendach.
+// Berechnung für den Bereich Dach: Satteldach, Pultdach, Walmdach und Zeltdach als Pfettendach.
 // Hier wird nur gerechnet. Anzeige und Zeichnung stehen in oberflaeche.js.
 
 // Erlaubter Bereich für jede Eingabe.

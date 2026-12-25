@@ -1,6 +1,7 @@
-# Dachplaner
+# Bauingenieurassistent
 
-Der Dachplaner berechnet, wie viele Pfosten, Sparren und Pfetten ein Dach braucht.
+Der Bauingenieurassistent hilft bei der frühen Planung von Gebäuden. Der erste Bereich ist „Dach“.
+Er berechnet, wie viele Pfosten, Sparren und Pfetten ein Dach braucht.
 Zur Auswahl stehen Satteldach, Pultdach, Walmdach und Zeltdach. Für die Sparren schlägt er einen Querschnitt nach Eurocode vor.
 
 ## Starten

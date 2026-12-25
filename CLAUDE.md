@@ -1,4 +1,6 @@
-# Dachplaner
+# Bauingenieurassistent
+
+Der erste Bereich ist „Dach“. Weitere Bereiche sollen später dazukommen.
 
 Diese Datei wurde vor dem Programmieren geschrieben. Die Auswahl der Dachform, die
 Vorbemessung nach Eurocode und die Isometrie kamen am 25.12.2026 dazu
