@@ -1,0 +1,69 @@
+:root { --sparren: #b3661e; --pfetten: #1f6f8b; --pfosten: #8a2f4b; --text: #22282c; --leise: #5b656b; --linie: #d5dadd; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.45 system-ui, sans-serif; color: var(--text); background: #f3f5f5; }
+header { padding: 20px 28px; background: #fff; border-bottom: 1px solid var(--linie); }
+h1 { margin: 0; font-size: 26px; }
+header p { margin: 2px 0 0; color: var(--leise); }
+main { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 24px; padding: 24px 28px; max-width: 1320px; }
+form { background: #fff; border: 1px solid var(--linie); border-radius: 8px; padding: 4px 18px 14px; align-self: start; }
+form h2 { font-size: 15px; margin: 16px 0 6px; }
+label:not([hidden]) { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; }
+label span { width: 122px; white-space: nowrap; }
+input[inputmode] { width: 68px; padding: 6px 8px; font: inherit; text-align: right; border: 1px solid #98a2a8; border-radius: 5px; }
+input:focus { outline: 2px solid var(--pfetten); outline-offset: 1px; }
+input.falsch { border-color: #b3261e; background: #fdeeec; }
+fieldset { border: 0; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+legend { font-size: 15px; font-weight: 700; padding: 0; margin-bottom: 6px; }
+label.form { flex-direction: column; gap: 4px; padding: 10px 4px 8px; font-size: 14px; border: 1px solid #98a2a8; border-radius: 6px; cursor: pointer; }
+label.form input { position: absolute; opacity: 0; }
+label.form svg { width: 48px; fill: none; stroke: var(--leise); stroke-width: 1.5; }
+label.form:has(input:checked) { border-color: var(--pfetten); background: #e6f1f5; font-weight: 600; }
+label.form:has(input:checked) svg { stroke: var(--pfetten); }
+label.form:has(input:focus-visible) { outline: 2px solid var(--pfetten); outline-offset: 1px; }
+.hinweis { font-size: 14px; color: var(--leise); margin: 14px 0 0; }
+#fehler { margin: 0; padding: 14px 18px 14px 36px; background: #fdeeec; border: 1px solid #b3261e; border-radius: 8px; }
+#karten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.karte, figure { background: #fff; border: 1px solid var(--linie); border-radius: 8px; padding: 16px 18px; margin: 0; }
+.karte h2 { margin: 0; font-size: 17px; }
+.zahl { font-size: 44px; font-weight: 700; line-height: 1.1; }
+.karte.sparren .zahl { color: var(--sparren); }
+.karte.pfetten .zahl { color: var(--pfetten); }
+.karte.pfosten .zahl { color: var(--pfosten); }
+.karte ul { list-style: none; padding: 0; margin: 6px 0 0; }
+.karte h3 { font-size: 14px; margin: 14px 0 2px; }
+.karte ol { margin: 0; padding-left: 20px; font-size: 14px; color: var(--leise); }
+.karte li { overflow-wrap: anywhere; }
+.zeichnungen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+figcaption { font-weight: 600; margin-bottom: 8px; }
+svg { width: 100%; height: auto; display: block; }
+svg text { font: 19px system-ui, sans-serif; fill: var(--leise); text-anchor: middle; }
+svg .wand { stroke: #98a2a8; stroke-width: 2; fill: none; }
+svg .sparren { stroke: var(--sparren); stroke-width: 3; }
+svg .pfette { stroke: var(--pfetten); fill: var(--pfetten); stroke-width: 4; }
+svg .pfosten { stroke: var(--pfosten); fill: var(--pfosten); stroke-width: 4; }
+@media (max-width: 1000px) { #karten, .zeichnungen { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { main { grid-template-columns: 1fr; padding: 16px; } }
+svg .grat { stroke-width: 5; }
+select { width: 68px; padding: 6px; font: inherit; border: 1px solid #98a2a8; border-radius: 5px; background: #fff; }
+input[type="checkbox"] { width: 20px; height: 20px; margin: 4px 0; }
+#eurocode { margin-top: 16px; background: #fff; border: 1px solid var(--linie); border-radius: 8px; padding: 16px 18px; }
+#eurocode h2 { margin: 0; font-size: 17px; }
+#eurocode .zahl { color: var(--sparren); }
+#eurocode .nicht-ok { color: #b3261e; font-weight: 600; }
+#eurocode table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+#eurocode th, #eurocode td { text-align: left; vertical-align: top; padding: 5px 12px 5px 0; border-bottom: 1px solid var(--linie); overflow-wrap: anywhere; }
+#eurocode summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.breit { grid-column: 1 / -1; }
+.breit figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.legende { font-weight: 400; font-size: 14px; color: var(--leise); }
+.legende i { display: inline-block; width: 16px; height: 4px; margin: 0 5px 3px 10px; vertical-align: middle; }
+.legende .pfosten { background: var(--pfosten); }
+.legende .sparren { background: var(--sparren); }
+.legende .pfette { background: var(--pfetten); }
+.knoepfe { margin-left: auto; display: flex; gap: 8px; }
+button { font: inherit; font-size: 14px; padding: 6px 12px; border: 1px solid #98a2a8; border-radius: 5px; background: #fff; color: var(--text); cursor: pointer; }
+button:hover { background: #e6f1f5; }
+button:focus-visible { outline: 2px solid var(--pfetten); outline-offset: 1px; }
+svg .wandflaeche { fill: #eceff0; stroke: #98a2a8; stroke-width: 1.5; }
+#isometrie { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+#isometrie:active { cursor: grabbing; }

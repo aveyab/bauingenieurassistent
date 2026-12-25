@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dachplaner</title>
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <header>
+    <h1>Dachplaner</h1>
+    <p>Wie viele Pfosten, Sparren und Pfetten braucht mein Dach?</p>
+  </header>
+  <main>
+    <form id="eingaben" autocomplete="off">
+      <fieldset>
+        <legend>Dachform</legend>
+        <label class="form"><input type="radio" name="dachform" value="satteldach" checked><svg viewBox="0 0 48 32" aria-hidden="true"><rect x="2" y="2" width="44" height="28"/><path d="M2 16H46"/></svg>Satteldach</label>
+        <label class="form"><input type="radio" name="dachform" value="pultdach"><svg viewBox="0 0 48 32" aria-hidden="true"><rect x="2" y="2" width="44" height="28"/><path d="M24 24V8M19 13l5-5 5 5"/></svg>Pultdach</label>
+        <label class="form"><input type="radio" name="dachform" value="walmdach"><svg viewBox="0 0 48 32" aria-hidden="true"><rect x="2" y="2" width="44" height="28"/><path d="M2 2 16 16H32L46 2M2 30 16 16M32 16 46 30"/></svg>Walmdach</label>
+        <label class="form"><input type="radio" name="dachform" value="zeltdach"><svg viewBox="0 0 48 32" aria-hidden="true"><rect x="10" y="2" width="28" height="28"/><path d="M10 2 38 30M38 2 10 30"/></svg>Zeltdach</label>
+      </fieldset>
+      <h2>Gebäude</h2>
+      <label id="feld-laenge">Länge <span><input name="laenge" value="10" inputmode="decimal"> m</span></label>
+      <label>Breite <span><input name="breite" value="8" inputmode="decimal"> m</span></label>
+      <label>Wandhöhe <span><input name="wandhoehe" value="2,5" inputmode="decimal"> m</span></label>
+      <h2>Dach</h2>
+      <label>Dachneigung <span><input name="neigung" value="35" inputmode="decimal"> °</span></label>
+      <label>Überstand Traufe <span><input name="traufe" value="0,5" inputmode="decimal"> m</span></label>
+      <label id="feld-ortgang">Überstand Giebel <span><input name="ortgang" value="0,3" inputmode="decimal"> m</span></label>
+      <h2>Größte Abstände</h2>
+      <label>Zwischen Sparren <span><input name="sparrenabstand" value="0,8" inputmode="decimal"> m</span></label>
+      <label>Zwischen Pfosten <span><input name="pfostenabstand" value="3,5" inputmode="decimal"> m</span></label>
+      <label>Stützweite der Sparren <span><input name="stuetzweite" value="4,5" inputmode="decimal"> m</span></label>
+      <h2>Standort und Lasten</h2>
+      <label>Schneelastzone <span><select name="schneezone"><option>1</option><option>1a</option><option>2</option><option>2a</option><option>3</option></select></span></label>
+      <label>Windzone (Binnenland) <span><select name="windzone"><option>1</option><option>2</option><option>3</option><option>4</option></select></span></label>
+      <label>Höhe über dem Meer <span><input name="gelaendehoehe" value="100" inputmode="decimal"> m</span></label>
+      <label>Dachaufbau <span><input name="dachlast" value="0,85" inputmode="decimal"> kN/m²</span></label>
+      <label>Schneefanggitter <span><input type="checkbox" name="schneefang"></span></label>
+      <p class="hinweis">Voreingestellt ist Frankfurt am Main. Abstände und Dachaufbau sind Annahmen für die Vorplanung. Das Programm ersetzt keinen statischen Nachweis.</p>
+    </form>
+    <div>
+      <ul id="fehler" role="alert" hidden></ul>
+      <div id="ausgabe">
+        <section id="karten"></section>
+        <section id="eurocode"></section>
+        <section class="zeichnungen">
+          <figure class="breit">
+            <figcaption>Isometrie
+              <span class="legende"><i class="pfosten"></i>Pfosten <i class="sparren"></i>Sparren <i class="pfette"></i>Pfetten</span>
+              <span class="knoepfe"><button type="button" id="links-drehen" aria-label="Um 90 Grad nach links drehen">↺ 90°</button><button type="button" id="rechts-drehen" aria-label="Um 90 Grad nach rechts drehen">90° ↻</button></span>
+            </figcaption>
+            <svg id="isometrie" role="img" aria-label="Isometrie des Dachtragwerks"></svg>
+            <p class="hinweis">Zum Drehen mit gedrückter Maustaste nach links oder rechts ziehen.</p>
+          </figure>
+          <figure><figcaption>Querschnitt</figcaption><svg id="querschnitt" role="img" aria-label="Querschnitt des Dachs"></svg></figure>
+          <figure><figcaption>Draufsicht</figcaption><svg id="draufsicht" role="img" aria-label="Draufsicht auf das Dach"></svg></figure>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="berechnung.js"></script>
+  <script src="eurocode.js"></script>
+  <script src="zeichnung.js"></script>
+  <script src="isometrie.js"></script>
+  <script src="oberflaeche.js"></script>
+</body>
+</html>

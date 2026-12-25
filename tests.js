@@ -1,0 +1,154 @@
+// Automatische Tests. Die erwarteten Werte sind in TESTS.md von Hand hergeleitet.
+let bestanden = 0, gesamt = 0;
+
+function pruefe(test, was, erwartet, berechnet) {
+  const ok = typeof erwartet === "number" ? Math.abs(erwartet - berechnet) < 0.005 : erwartet === berechnet;
+  gesamt++;
+  if (ok) bestanden++;
+  document.getElementById("zeilen").insertAdjacentHTML("beforeend",
+    `<tr><td>${test}</td><td>${was}</td><td>${erwartet}</td><td>${typeof berechnet === "number" ? +berechnet.toFixed(3) : berechnet}</td>
+     <td class="${ok ? "ok" : "falsch"}">${ok ? "bestanden" : "FEHLER"}</td></tr>`);
+}
+
+const standard = { dachform: "satteldach", laenge: 10, breite: 8, neigung: 35, traufe: 0.5, ortgang: 0.3,
+                   sparrenabstand: 0.8, pfostenabstand: 3.5, stuetzweite: 4.5,
+                   schneezone: "1", windzone: "1", wandhoehe: 2.5, gelaendehoehe: 100, dachlast: 0.85, schneefang: false };
+
+// Test 1: Satteldach, Wohnhaus mit Mittelpfetten
+let d = dachBerechnen(standard);
+pruefe(1, "Sparren", 30, d.sparrenAnzahl);
+pruefe(1, "Sparrenlänge in m", 5.49, d.sparrenLaenge);
+pruefe(1, "Pfetten", 5, d.pfettenAnzahl);
+pruefe(1, "Pfosten", 12, d.pfostenAnzahl);
+pruefe(1, "Firsthöhe in m", 2.80, d.firsthoehe);
+
+// Test 2: Walmdach
+d = dachBerechnen({ ...standard, dachform: "walmdach", laenge: 12, neigung: 30, ortgang: 0 });
+pruefe(2, "Normalsparren", 14, d.sparren[0].anzahl);
+pruefe(2, "Gratsparren", 4, d.sparren[1].anzahl);
+pruefe(2, "Schifter", 40, d.sparren[2].anzahl);
+pruefe(2, "Länge Normalsparren in m", 5.20, d.sparren[0].von);
+pruefe(2, "Länge Gratsparren in m", 6.87, d.sparren[1].von);
+pruefe(2, "Pfetten", 9, d.pfettenAnzahl);
+pruefe(2, "Pfosten", 13, d.pfostenAnzahl);
+
+// Test 3: Zeltdach
+d = dachBerechnen({ ...standard, dachform: "zeltdach", laenge: 6, breite: 6, neigung: 25, ortgang: 0 });
+pruefe(3, "Sparren gesamt", 40, d.sparrenAnzahl);
+pruefe(3, "Länge Gratsparren in m", 5.21, d.sparren[1].von);
+pruefe(3, "Pfetten", 4, d.pfettenAnzahl);
+pruefe(3, "Pfosten", 1, d.pfostenAnzahl);
+
+// Test 4: Falsche Eingaben werden erkannt
+const falsch = eingabenPruefen({ ...standard, laenge: zahlLesen(""), breite: zahlLesen("-8"), neigung: zahlLesen("95") });
+pruefe(4, "Gemeldete Felder", "laenge, breite, neigung", falsch.map(f => f.feld).join(", "));
+pruefe(4, "Dezimalkomma 10,5", 10.5, zahlLesen("10,5"));
+
+// Test 5: Abstand geht genau auf (4,2 m ÷ 0,7 m = 6 Felder, nicht 7)
+d = dachBerechnen({ ...standard, laenge: 3.6, sparrenabstand: 0.7 });
+pruefe(5, "Sparren", 14, d.sparrenAnzahl);
+pruefe(5, "Tatsächlicher Abstand in m", 0.7, d.sparrenAbstandIst);
+
+// Test 6: Pultdach
+d = dachBerechnen({ ...standard, dachform: "pultdach", laenge: 6, breite: 5, neigung: 10, traufe: 0.4 });
+pruefe(6, "Sparren", 10, d.sparrenAnzahl);
+pruefe(6, "Sparrenlänge in m", 5.89, d.sparrenLaenge);
+pruefe(6, "Pfetten", 3, d.pfettenAnzahl);
+pruefe(6, "Pfosten", 6, d.pfostenAnzahl);
+pruefe(6, "Firsthöhe in m", 0.88, d.firsthoehe);
+
+// Test 7: Vorbemessung der Sparren nach Eurocode
+const ort = { ...standard, neigung: 30, stuetzweite: 5, schneezone: "2", windzone: "2", gelaendehoehe: 300 };
+let p = sparrenBemessen(ort, dachBerechnen(ort));
+pruefe(7, "Schneelast am Boden in kN/m²", 0.89, p.schnee.sk);
+pruefe(7, "Winddruck in kN/m²", 0.455, p.wind.w);
+pruefe(7, "Querschnitt in mm", "80 x 200", `${p.b} x ${p.h}`);
+pruefe(7, "Bemessungslast in kN/m", 1.748, p.biegung.q);
+pruefe(7, "Biegemoment in kNm", 4.66, p.biegung.M);
+pruefe(7, "Ausnutzung Biegung", 0.728, p.ausnutzung.biegung);
+pruefe(7, "Ausnutzung Schub", 0.402, p.ausnutzung.schub);
+pruefe(7, "Ausnutzung Durchbiegung Anfang", 0.805, p.ausnutzung.anfang);
+pruefe(7, "Ausnutzung Durchbiegung aus Eigenlast mit Kriechen", 0.727, p.ausnutzung.dauer);
+pruefe(7, "Ausnutzung Durchbiegung Ende", 0.752, p.ausnutzung.ende);
+pruefe(7, "Nächstkleinerer Querschnitt 80 x 180 passt", false, querschnittPruefen(ort, dachBerechnen(ort), 80, 180).passt);
+
+// Test 8: Grenzfälle der Vorbemessung
+pruefe(8, "Schneelast bei 60° in kN/m²", 0, schneelast({ ...ort, neigung: 60 }).s);
+pruefe(8, "Schneelast bei 60° mit Schneefang", 0.712, schneelast({ ...ort, neigung: 60, schneefang: true }).s);
+const schwer = { ...ort, neigung: 15, stuetzweite: 6, breite: 11.5, sparrenabstand: 1.2, schneezone: "3", gelaendehoehe: 800 };
+pruefe(8, "Zu große Last: ein Querschnitt passt", false, sparrenBemessen(schwer, dachBerechnen(schwer)).passt);
+
+// Test 9: Isometrie
+const bildpunkt = isoPunkt(2, 1, 3);
+pruefe(9, "Bildpunkt von (2, 1, 3): waagerecht", 0.866, bildpunkt.x);
+pruefe(9, "Bildpunkt von (2, 1, 3): senkrecht", -1.5, bildpunkt.y);
+const gedreht = drehen(1, 0, 90), ganzeRunde = drehen(3, 2, 360);
+pruefe(9, "(1, 0) um 90° gedreht: x", 0, gedreht[0]);
+pruefe(9, "(1, 0) um 90° gedreht: y", 1, gedreht[1]);
+pruefe(9, "(3, 2) um 360° gedreht: x", 3, ganzeRunde[0]);
+pruefe(9, "(3, 2) um 360° gedreht: y", 2, ganzeRunde[1]);
+d = dachBerechnen(standard);
+pruefe(9, "Satteldach: Höhe am First in m", 2.80, dachhoehe(standard, d, 5, 4.5));
+pruefe(9, "Satteldach: Höhe über der Wand in m", 0, dachhoehe(standard, d, 5, 0.5));
+const walm = { ...standard, dachform: "walmdach", laenge: 12, neigung: 30, ortgang: 0 };
+pruefe(9, "Walmdach: Höhe an der Dachecke in m", -0.289, dachhoehe(walm, dachBerechnen(walm), 0, 0));
+
+// Bauteile in einer Zeichnung zählen und mit dem Ergebnis vergleichen
+function zeichnungStimmt(id, d) {
+  const zaehle = art => document.querySelectorAll(`#${id} .${art}`).length;
+  return zaehle("pfosten") === d.pfostenAnzahl && zaehle("sparren") === d.sparrenAnzahl && zaehle("pfette") === d.pfettenAnzahl;
+}
+
+// Test 9, zweiter Teil: vier Dachformen in 24 Drehungen zu je 15 Grad
+let falscheAnsichten = 0;
+for (const dachform of ["satteldach", "pultdach", "walmdach", "zeltdach"]) {
+  const haus = { ...standard, dachform, laenge: dachform === "zeltdach" ? 8 : 13, ortgang: dachform === "satteldach" || dachform === "pultdach" ? 0.3 : 0 };
+  isometrieZeichnen(haus, dachBerechnen(haus));
+  for (let i = 0; i < 24; i++) {
+    ansichtDrehen(15);
+    if (!zeichnungStimmt("isometrie", dachBerechnen(haus))) falscheAnsichten++;
+  }
+}
+pruefe(9, "Ansichten mit falscher Bauteilzahl (von 96)", 0, falscheAnsichten);
+
+// Test 10: Punkte aus der unabhängigen Prüfung
+const schwererAufbau = { ...standard, stuetzweite: 5, dachlast: 1.2 };
+p = sparrenBemessen(schwererAufbau, dachBerechnen(schwererAufbau));
+pruefe(10, "Schwerer Dachaufbau: Querschnitt in mm", "80 x 220", `${p.b} x ${p.h}`);
+const kleiner = querschnittPruefen(schwererAufbau, dachBerechnen(schwererAufbau), 80, 200);
+pruefe(10, "8/20: Durchbiegung aus Eigenlast mit Kriechen in mm", 18.156, kleiner.wNet);
+pruefe(10, "8/20: erlaubt sind l/300 in mm", 16.277, kleiner.grenzeNet);
+pruefe(10, "Winddruck bei 5° in kN/m²", 0.1, windlast({ ...standard, neigung: 5 }).w);
+pruefe(10, "Gebäudehöhe bei 20 m Breite und 60° in m", 19.821, dachBerechnen({ ...standard, breite: 20, neigung: 60 }).gebaeudehoehe);
+pruefe(10, "Zeltdach ohne Breite: gemeldete Felder", "breite",
+  eingabenPruefen({ ...standard, dachform: "zeltdach", laenge: NaN, breite: NaN }).map(f => f.feld).join(", "));
+pruefe(10, "Walmdach 8,01 m x 8 m: gemeldete Felder", "laenge",
+  eingabenPruefen({ ...standard, dachform: "walmdach", laenge: 8.01 }).map(f => f.feld).join(", "));
+
+// Test 11: 3000 zufällige Dächer. Der Startwert ist fest, deshalb sind es bei jedem Start dieselben.
+let zufallszahl = 1;
+function zufall() {
+  zufallszahl = zufallszahl * 48271 % 2147483647;
+  return zufallszahl / 2147483647;
+}
+let daecher = 0, abstandZuGross = 0, falscheDraufsicht = 0;
+while (daecher < 3000) {
+  const e = { dachform: ["satteldach", "pultdach", "walmdach", "zeltdach"][daecher % 4] };
+  for (const feld in EINGABEN) {
+    const regel = EINGABEN[feld];
+    e[feld] = Math.round((regel.min + zufall() * (regel.max - regel.min)) * 100) / 100;
+  }
+  if (e.dachform === "zeltdach") e.laenge = e.breite;
+  if (e.dachform === "walmdach" || e.dachform === "zeltdach") e.ortgang = 0;
+  if (eingabenPruefen(e).length > 0) continue;         // ungültige Mischung, neu würfeln
+  daecher++;
+  const dach = dachBerechnen(e);
+  if (dach.sparrenAbstandIst > e.sparrenabstand + 0.0001 || dach.pfostenAbstandIst > e.pfostenabstand + 0.0001 ||
+      dach.schraegeLaenge / dach.stuetzFelder > e.stuetzweite + 0.0001) abstandZuGross++;
+  draufsichtZeichnen(e, dach);
+  if (!zeichnungStimmt("draufsicht", dach)) falscheDraufsicht++;
+}
+pruefe(11, "Dächer mit zu großem Abstand (von 3000)", 0, abstandZuGross);
+pruefe(11, "Dächer mit falscher Draufsicht (von 3000)", 0, falscheDraufsicht);
+
+document.getElementById("summe").textContent = `${bestanden} von ${gesamt} Prüfungen bestanden.`;

@@ -1,0 +1,15 @@
+# Alles ausschließen, nur die Programmdateien veröffentlichen.
+*
+!.gitignore
+!README.md
+!CLAUDE.md
+!TESTS.md
+!index.html
+!tests.html
+!stil.css
+!berechnung.js
+!eurocode.js
+!isometrie.js
+!oberflaeche.js
+!zeichnung.js
+!tests.js
