@@ -23,8 +23,10 @@ function betonmengen(e, dg, rDg, gs, r) {
   }
   r.stuerze.forEach(s => zeile("Stürze", `Sturz ${s.o.geschoss}`, s.o.anzahl, [s.balken.b, s.balken.h, s.laenge], s.volumen));
   zeile("Bodenplatte", "Bodenplatte", 1, [gs.bodenplatte / 100, f.plattenflaeche], gs.bodenplatte / 100 * f.plattenflaeche);
-  zeile("Fundamente", "Streifenfundament", 1, [f.streifen, f.dicke, f.laenge], f.streifen * f.dicke * f.laenge);
-  zeile("Fundamente", "Einzelfundament", f.anzahl, [f.seite, f.seite, f.hoeheEinzel], f.anzahl * f.seite ** 2 * f.hoeheEinzel);
+  zeile("Fundamente", "Streifen unter Traufwänden", 2, [f.traufe.b, f.dicke, e.laenge], 2 * f.traufe.b * f.dicke * e.laenge);
+  zeile("Fundamente", "Streifen unter Giebelwänden", 2, [f.giebel.b, f.dicke, e.breite], 2 * f.giebel.b * f.dicke * e.breite);
+  zeile("Fundamente", f.mitte.streifen ? "Streifen in der Mitte" : "Einzelfundament Mitte", f.mitte.anzahl,
+    [f.mitte.b, f.mitte.h, f.mitte.laenge], f.mitte.anzahl * f.mitte.b * f.mitte.h * f.mitte.laenge);
   return liste;
 }
 

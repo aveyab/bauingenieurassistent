@@ -21,7 +21,7 @@ function mengenZeigen() {
     ...[r.og, r.eg].flatMap(g => [g.decke, g.aussen, g.mitte, g.stuetzeAussen, g.stuetzeMitte])];
 
   ausgabe.innerHTML = `
-    ${alles.every(x => x.passt) ? "" : achtung("Mindestens ein Bauteil reicht nicht aus. Die Mengen sind deshalb zu klein.")}
+    ${alles.every(x => x.passt) ? "" : achtung("Mindestens ein Bauteil reicht mit diesen Eingaben nicht aus. Bitte die roten Hinweise in den anderen Bereichen prüfen, sonst können die Mengen zu klein sein.")}
     <section class="karten drei">${zahl("Stahlbeton", kubik(summeBeton), "beton")}${zahl("davon Deckenbeton", kubik(summen.Decken), "beton")}${zahl("Holz", kubik(summeHolz), "beton")}</section>
     <section class="kasten"><h2>Gesamtmengen Stahlbeton</h2><table>${kopf(["Gruppe", "Beton"])}
       ${Object.entries(summen).map(([name, v]) => `<tr><td>${name}</td><td>${kubik(v)}</td></tr>`).join("")}

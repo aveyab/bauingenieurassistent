@@ -17,6 +17,12 @@ const EINGABEN_GESCHOSSE = {
   gruendung:     { name: "Tiefe der Fundamentsohle",        einheit: "m",     min: 0.8, max: 3 },
   sohlwiderstand:{ name: "Sohlwiderstand des Bodens",       einheit: "kN/m²", min: 80,  max: 1000 }
 };
+// Eigene Fundamentmaße, zum Beispiel aus einem Plan. Leere Felder (null) berechnet das Programm.
+const EINGABEN_FUNDAMENT = {
+  streifenBreite: { name: "Breite der Streifen außen",  einheit: "cm", min: 30, max: 300 },
+  mitteBreite:    { name: "Breite des Fundaments Mitte", einheit: "cm", min: 30, max: 500 },
+  mitteHoehe:     { name: "Höhe des Fundaments Mitte",  einheit: "cm", min: 30, max: 200 }
+};
 const EINGABEN_WANDOEFFNUNG = {
   breite:    { name: "Breite",              einheit: "m",     min: 0.4,  max: 5 },
   oberkante: { name: "Oberkante über Boden", einheit: "m",    min: 0.5,  max: 4 },
@@ -32,6 +38,7 @@ const DURCHLAUF = 1.25;      // größter Zuschlag auf die Auflagerkraft eines D
 function geschossePruefen(e, gs) {
   const fehler = [];
   for (const feld in EINGABEN_GESCHOSSE) fehler.push(zahlPruefen(gs[feld], EINGABEN_GESCHOSSE[feld]));
+  for (const feld in EINGABEN_FUNDAMENT) if (gs[feld] !== null) fehler.push(zahlPruefen(gs[feld], EINGABEN_FUNDAMENT[feld]));
   gs.oeffnungen.forEach((o, i) => {
     for (const feld in EINGABEN_WANDOEFFNUNG) fehler.push(zahlPruefen(o[feld], EINGABEN_WANDOEFFNUNG[feld], `Öffnung ${i + 1}, `));
     if (Number.isFinite(o.anzahl) && !Number.isInteger(o.anzahl)) fehler.push(`Öffnung ${i + 1}: Die Anzahl muss eine ganze Zahl sein.`);
@@ -161,7 +168,7 @@ function geschosseBerechnen(e, d, dg, rDg, gs) {
     wandAussen: mauer * t * gs.hoeheOG, wandMitte: mauer * gs.innenwand / 100 * gs.hoeheOG,
     feldAussen: 0, feldMitte: 0,
     NAussen: og.stuetzeAussen.N, NMitte: og.stuetzeMitte.N });
-  const fundamente = fundamenteBerechnen(e, dg, gs, felder, abstand, eg, mauer);
+  const fundamente = fundamenteBerechnen(e, d, dg, rDg, gs, felder, abstand, og, eg, mauer);
   const stuerze = gs.oeffnungen.map(o => geschosssturz(dg, gs, o, o.geschoss === "OG" ? og : eg));
   return { l, felder, abstand, og, eg, PMittel, PFirst, x, fusspfette, ueberStuetze, fundamente, stuerze };
 }
@@ -177,20 +184,42 @@ function geschosssturz(dg, gs, o, geschoss) {
            platz: o.oberkante + balken.h <= geschoss.hoehe - geschoss.decke.h + 0.000001 };
 }
 
-// Fundamente: Streifen unter den Außenwänden, Einzelfundamente unter den mittleren Stützen.
+// Fundamente: Streifen unter Traufwänden und Giebelwänden. In der Mitte Einzelfundamente unter den Stützen oder ein Streifen.
 // Breite = Last ÷ Sohlwiderstand. Der Sohlwiderstand (Bemessungswert) kommt aus dem Baugrundgutachten, DIN 1054.
-function fundamenteBerechnen(e, dg, gs, felder, abstand, eg, mauer) {
-  const t = dg.wanddicke / 100, platte = gs.bodenplatte / 100;
-  const dicke = gs.gruendung - platte;                              // Fundament unter der Bodenplatte
-  const boden = gs.sohlwiderstand - 1.35 * BETONWICHTE * dicke;     // Eigengewicht des Fundaments abziehen
-  const aufrunden = x => Math.ceil(x * 10 - 0.000001) / 10;         // auf 10 cm
-  const qStreifen = eg.stuetzeAussen.N / abstand + mauer * t * gs.hoeheEG;
-  const streifen = Math.max(aufrunden(qStreifen / boden), aufrunden(t + 0.1));
+// Sind eigene Maße eingegeben, werden sie übernommen, und "noetig" zeigt, welchen Sohlwiderstand der Boden dafür braucht.
+function fundamenteBerechnen(e, d, dg, rDg, gs, felder, abstand, og, eg, mauer) {
+  const t = dg.wanddicke / 100, dicke = gs.gruendung - gs.bodenplatte / 100;    // Fundament unter der Bodenplatte
+  const eigen = hoehe => 1.35 * BETONWICHTE * hoehe;                            // Eigengewicht des Fundaments je m²
+  const eigene = x => x === null ? null : x / 100;                              // cm in m, leer bleibt leer
+  // Kleinste Breite in 10-cm-Schritten, bei der Last und Eigengewicht den Sohlwiderstand nicht überschreiten
+  const breiteSuchen = (start, noetig) => {
+    let b = Math.ceil(start * 10 - 0.000001) / 10;
+    while (noetig(b) > gs.sohlwiderstand && b < 5) b = Math.round(b * 10 + 1) / 10;
+    return b;
+  };
+
+  // Traufwände: Stützenlasten gleichmäßig verteilt und Wand im EG
+  const qTraufe = eg.stuetzeAussen.N / abstand + mauer * t * gs.hoeheEG;
+  // Giebelwände: Wand bis zum First, 1 m Deckenstreifen je Geschoss und die Pfetten, über die Breite verteilt
+  const pfetten = rDg.giebel.pfetten.reduce((summe, p) => summe + p.P, 0);
+  const qGiebel = mauer * t * (gs.hoeheEG + gs.hoeheOG + dg.drempel + d.firsthoehe) + og.decke.p + eg.decke.p + pfetten / e.breite;
+  const streifen = (q, vorgabe) => {
+    const noetig = b => q / b + eigen(dicke);
+    const b = vorgabe ?? breiteSuchen(t + 0.1, noetig);
+    return { q, b, noetig: noetig(b) };
+  };
+  const traufe = streifen(qTraufe, eigene(gs.streifenBreite)), giebel = streifen(qGiebel, eigene(gs.streifenBreite));
+
+  // Mitte: Last einer Stütze mit ihrer Mittelwand. Unbewehrt breitet sie sich mit etwa 45° aus, daraus folgt die Höhe.
   const N = eg.stuetzeMitte.N + mauer * gs.innenwand / 100 * gs.hoeheEG * abstand;
-  const seite = Math.max(aufrunden(Math.sqrt(N / boden)), 0.5);
-  // Unter dem Einzelfundament breitet sich die Last mit etwa 45° aus, mindestens aber 40 cm dick.
-  const hoeheEinzel = Math.max(0.4, aufrunden((seite - eg.stuetzeMitte.b) / 2));
-  return { qStreifen, streifen, dicke, N, seite, hoeheEinzel, anzahl: felder + 1, boden, passt: boden > 0 && dicke >= 0.4,
-           laenge: 2 * (e.laenge + e.breite),
+  const hoeheZu = b => eigene(gs.mitteHoehe) ?? Math.max(0.4, Math.ceil((b - eg.stuetzeMitte.b) / 2 * 10 - 0.000001) / 10);
+  const flaeche = b => b * (gs.mitteStreifen ? abstand : b);
+  const noetigMitte = b => N / flaeche(b) + eigen(hoeheZu(b));
+  const bMitte = eigene(gs.mitteBreite) ?? breiteSuchen(0.5, noetigMitte);
+  const mitte = { N, b: bMitte, h: hoeheZu(bMitte), noetig: noetigMitte(bMitte), streifen: gs.mitteStreifen,
+                  anzahl: gs.mitteStreifen ? 1 : felder + 1, laenge: gs.mitteStreifen ? e.laenge - giebel.b : bMitte };
+
+  const noetig = Math.max(traufe.noetig, giebel.noetig, mitte.noetig);
+  return { dicke, traufe, giebel, mitte, noetig, passt: dicke >= 0.4 && noetig <= gs.sohlwiderstand + 0.000001,
            plattenflaeche: (e.laenge + t) * (e.breite + t) };
 }

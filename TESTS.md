@@ -2,7 +2,7 @@
 
 Die Tests 1 bis 11 hat der KI-Agent am 25.12.2026 durchgeführt, die Tests 12 bis 20 am 29.12.2026, im Browser Chromium mit `index.html` und `tests.html`.
 Meine eigenen Tests stehen weiter unten.
-Ergebnis von `tests.html`: 106 von 106 Prüfungen bestanden.
+Ergebnis von `tests.html`: 111 von 111 Prüfungen bestanden.
 
 Wenn nichts anderes angegeben ist, gelten die Voreinstellungen: Überstand Traufe 0,5 m, Überstand Giebel 0,3 m,
 Sparrenabstand höchstens 0,8 m, Pfostenabstand höchstens 3,5 m, Stützweite höchstens 4,5 m,
@@ -189,8 +189,12 @@ Wandhöhe 2,5 m, Schneelastzone 1, Windzone 1, Höhe 100 m, Dachaufbau 0,85 kN/m
 ## Test 17: Gründung
 **Ausprobiert:** Wie Test 16, Bodenplatte 20 cm, Sohle 1 m tief, Sohlwiderstand 200 kN/m².
 
-**Erwartet (Handrechnung):** Übrig für die Last: 200 − 1,35 × 25 × 0,8 = 173 kN/m².
-Streifen 145,2 ÷ 173 = 0,84 m, aufgerundet **0,9 m**. Einzelfundament √(761,7 ÷ 173) = 2,098 m, aufgerundet **2,1 m**.
+**Erwartet (Handrechnung):** Nötiger Sohlwiderstand = Last ÷ Breite + 33,75 kN/m³ × Höhe. Die kleinste Breite in 10-cm-Schritten, die reicht, zählt.
+- Traufwände 145,2 kN/m: 0,8 m braucht 208,5 kN/m² und ist zu schmal, 0,9 m braucht 188,3 kN/m². Also **0,9 m**.
+- Giebelwände: Wand 7,29 × 9,80 m = 71,45, zwei Deckenstreifen 24,45, Pfetten 52,26 ÷ 8 = 6,53, zusammen **102,4 kN/m**. 0,6 m braucht 197,7 kN/m². Also **0,6 m**.
+- Mitte 761,7 kN: 2,1 m (90 cm hoch) braucht 203,1 kN/m², 2,2 m (100 cm hoch) braucht 191,1 kN/m². Also **2,2 m**.
+- Eigene Maße: Streifen außen 50 cm, Mitte als Streifen 150 cm breit und 50 cm hoch. Außen nötig 145,2 ÷ 0,5 + 27 = **317,4 kN/m²**,
+  Mitte 761,7 ÷ (3,33 × 1,5) + 16,9 = **169,2 kN/m²**. Bei 200 kN/m² muss eine Warnung kommen.
 
 **Beobachtet:** Wie erwartet. **Bestanden.**
 
@@ -210,7 +214,7 @@ Streifen 145,2 ÷ 173 = 0,84 m, aufgerundet **0,9 m**. Einzelfundament √(761,7
 - Decken: 2 × 0,2 × (10,3 × 8,3 − 8,8) = **30,68 m³**.
 - Unterzüge unter der Decke: 2 × 10,3 × 0,3 × (2 × 0,10 + 0,15) = **2,16 m³**.
 - Stützen: 8 × 0,25 × 0,3 × (2,5 + 2,7) + 4 × 0,25² × 2,45 + 4 × 0,3² × 2,65 = **4,69 m³**.
-- Bodenplatte 0,2 × 85,49 = **17,10 m³**. Fundamente 0,9 × 0,8 × 36 + 4 × 2,1² × 0,9 = **41,80 m³**.
+- Bodenplatte 0,2 × 85,49 = **17,10 m³**. Fundamente 2 × 0,9 × 0,8 × 10 + 2 × 0,6 × 0,8 × 8 + 4 × 2,2² × 1,0 = **41,44 m³**.
 - Sparren 30 × 5,49 × 0,08 × 0,16 = **2,11 m³**.
 
 **Beobachtet:** Alle Werte stimmen überein. **Bestanden.**
@@ -305,3 +309,10 @@ Diese drei Tests habe ich selbst im Programm durchgeführt. Die Rechenwege stehe
 - **Nachher:** Decken, Unterzüge, Stützen, Stürze und Fundamente werden vorbemessen. Der Bereich „Mengen“ nennt das Volumen je Bauteil und die Summen für Beton und Holz.
   Pfetten und Pfosten bekommen einen Querschnitt. Das Wechseln der Bereiche steht jetzt in `start.js`.
 - **Grund:** Für einen Entwurf braucht man die Abmessungen und Mengen des ganzen Gebäudes.
+
+### 29.12.2026: Fundamente genauer berechnet
+- **Vorher:** Die Streifen unter den Giebelwänden waren so breit wie unter den Traufwänden, obwohl dort weniger Last ankommt. Fundamentmaße aus einem Plan konnte man nicht eingeben.
+- **Auftrag an den Agenten:** die Fundamentmenge noch einmal mit der Zeichnung vergleichen (Hinweis aus einer Prüfung durch einen KI-Agenten).
+- **Nachher:** Giebel- und Traufwände werden getrennt berechnet. Das Eigengewicht der Einzelfundamente zählt mit ihrer wirklichen Höhe.
+  Man kann eigene Maße und einen Streifen in der Mitte eingeben. Das Programm nennt dann den Sohlwiderstand, den der Boden dafür haben muss.
+- **Grund:** Die Betonmenge der Fundamente hängt stark vom Boden ab. Sind die Fundamente schon gezeichnet, zählen deren Maße.

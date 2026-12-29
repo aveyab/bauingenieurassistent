@@ -27,6 +27,11 @@ function geschosseZeigen() {
   geschosse = null;
   const gs = {};
   for (const feld in EINGABEN_GESCHOSSE) gs[feld] = zahlLesen(formularGs.elements[feld].value);
+  for (const feld in EINGABEN_FUNDAMENT) {
+    const wert = formularGs.elements[feld].value;
+    gs[feld] = wert.trim() === "" ? null : zahlLesen(wert);
+  }
+  gs.mitteStreifen = formularGs.elements.mitteStreifen.checked;
   gs.oeffnungen = wandoeffnungen.map(o => {
     const zahlen = { geschoss: o.geschoss, ort: o.ort };
     for (const feld in EINGABEN_WANDOEFFNUNG) zahlen[feld] = zahlLesen(o[feld]);
@@ -84,28 +89,33 @@ function geschossStuerze(r) {
 }
 
 function fundamentTabelle(r, gs) {
-  const f = r.fundamente;
+  const f = r.fundamente, k = f.mitte;
+  const zeile = (name, mass, last, noetig) => `<tr><td>${name}</td><td>${mass}</td><td>${last}</td><td class="${noetig > gs.sohlwiderstand + 0.000001 ? "nicht-ok" : ""}">${m(noetig)} kN/m²</td></tr>`;
+  const aussen = (name, s) => zeile(name, `${cm(s.b)} cm breit, ${cm(f.dicke)} cm hoch`, `${m(s.q)} kN/m`, s.noetig);
   return `<section class="kasten"><h2>Gründung</h2>
-    <table><tr><th>Bauteil</th><th>Abmessung</th><th>Rechnung</th></tr>
-    <tr><td>Bodenplatte</td><td>${m(gs.bodenplatte)} cm dick</td><td>Annahme, nicht bemessen</td></tr>
-    <tr><td>Streifenfundament unter den Außenwänden</td><td>${cm(f.streifen)} cm breit, ${cm(f.dicke)} cm hoch</td><td>${m(f.qStreifen)} kN/m ÷ ${m(f.boden)} kN/m² = ${m(f.qStreifen / f.boden)} m, mindestens Wand + 10 cm</td></tr>
-    <tr><td>Einzelfundamente Mitte, ${f.anzahl} Stück</td><td>${m(f.seite)} × ${m(f.seite)} m, ${cm(f.hoeheEinzel)} cm hoch</td><td>√(${m(f.N)} kN ÷ ${m(f.boden)} kN/m²) = ${m(Math.sqrt(f.N / f.boden))} m</td></tr></table>
-    ${f.passt ? "" : achtung("Die Fundamentsohle liegt zu hoch oder der Boden trägt zu wenig.")}
-    <p class="hinweis">Sohlwiderstand ${m(gs.sohlwiderstand)} kN/m² abzüglich Eigengewicht des Fundaments. DIN EN 1997-1 mit DIN 1054</p></section>`;
+    <table><tr><th>Bauteil</th><th>Abmessung</th><th>Last</th><th>Nötiger Sohlwiderstand</th></tr>
+    <tr><td>Bodenplatte</td><td>${cm(gs.bodenplatte / 100)} cm dick</td><td>nicht bemessen</td><td></td></tr>
+    ${aussen("Streifen unter den Traufwänden", f.traufe)}${aussen("Streifen unter den Giebelwänden", f.giebel)}
+    ${zeile(k.streifen ? "Streifen in der Mitte" : `Einzelfundamente Mitte, ${k.anzahl} Stück`,
+      k.streifen ? `${cm(k.b)} cm breit, ${cm(k.h)} cm hoch` : `${m(k.b)} × ${m(k.b)} m, ${cm(k.h)} cm hoch`, `${m(k.N)} kN je Stütze`, k.noetig)}</table>
+    ${f.dicke < 0.4 ? achtung("Die Fundamentsohle liegt zu hoch.") : ""}
+    ${f.noetig > gs.sohlwiderstand + 0.000001 ? achtung(`Diese Maße brauchen einen Boden mit mindestens ${Math.ceil(f.noetig)} kN/m². Eingegeben sind ${m(gs.sohlwiderstand)} kN/m².`) : ""}
+    <p class="hinweis">Nötiger Sohlwiderstand = Last ÷ Fläche + Eigengewicht des Fundaments (× 1,35). DIN EN 1997-1 mit DIN 1054. Leere Maßfelder berechnet das Programm. Die Höhe in der Mitte gilt für unbewehrten Beton, bewehrte Fundamente sind flacher.</p></section>`;
 }
 
 // Querschnitt durch das ganze Gebäude, maßstäblich.
 function querschnittGebaeude(e, d, { dg, r: rDg }, gs, r) {
   const t = dg.wanddicke / 100, hoch = gs.hoeheEG + gs.hoeheOG;
   const oben = hoch + dg.drempel + d.firsthoehe, breite = e.breite + 2 * e.traufe + 0.4;
-  const px = Math.min(520 / breite, 620 / (oben + gs.gruendung));
+  const unten = Math.max(gs.gruendung, gs.bodenplatte / 100 + r.fundamente.mitte.h);      // tiefster Punkt
+  const px = Math.min(520 / breite, 620 / (oben + unten));
   const X = x => 280 + (x - e.breite / 2) * px, Y = z => 15 + (oben - z) * px;
   // Rechteck mit der Mitte x, der Unterkante z, der Breite b und der Höhe h
   const kasten = (art, x, z, b, h) => `<rect class="${art}" x="${X(x - b / 2)}" y="${Y(z + h)}" width="${b * px}" height="${h * px}"/>`;
   const f = r.fundamente, mitte = e.breite / 2;
   let bild = kasten("fundament", mitte, -gs.bodenplatte / 100, e.breite + t, gs.bodenplatte / 100);
-  for (const x of [0, e.breite]) bild += kasten("fundament", x, -gs.gruendung, f.streifen, f.dicke);
-  bild += kasten("fundament", mitte, -gs.bodenplatte / 100 - f.hoeheEinzel, f.seite, f.hoeheEinzel);
+  for (const x of [0, e.breite]) bild += kasten("fundament", x, -gs.gruendung, f.traufe.b, f.dicke);
+  bild += kasten("fundament", mitte, -gs.bodenplatte / 100 - f.mitte.h, f.mitte.b, f.mitte.h);
   let boden = 0;
   for (const g of [r.eg, r.og]) {
     const ok = boden + g.hoehe;                                     // Oberkante der Decke darüber
@@ -122,7 +132,7 @@ function querschnittGebaeude(e, d, { dg, r: rDg }, gs, r) {
   const dachPunkt = x => boden + dg.drempel + Math.min(x, e.breite - x) * Math.tan(e.neigung * Math.PI / 180);
   for (const p of rDg.giebel.pfetten) bild += linie("pfosten", X(p.x), Y(boden), X(p.x), Y(dachPunkt(p.x)));
   for (const x of [-e.traufe, e.breite + e.traufe]) bild += linie("sparren", X(mitte), Y(dachPunkt(mitte)), X(x), Y(dachPunkt(x)));
-  return `<figure><figcaption>Querschnitt des Gebäudes</figcaption><svg viewBox="0 0 560 ${Y(-gs.gruendung) + 15}" role="img" aria-label="Querschnitt des Gebäudes">${bild}</svg></figure>`;
+  return `<figure><figcaption>Querschnitt des Gebäudes</figcaption><svg viewBox="0 0 560 ${Y(-unten) + 15}" role="img" aria-label="Querschnitt des Gebäudes">${bild}</svg></figure>`;
 }
 
 // Draufsicht auf eine Decke mit Unterzügen, Stützen und Treppenöffnung.

@@ -196,6 +196,7 @@ pruefe(15, "Ringbalken im Giebel wird vom Fenster durchschnitten", true,
 const geschossplan = {
   hoeheOG: 2.8, hoeheEG: 3, stuetzenabstand: 4, deckeMin: 18, ausbau: 1.5, nutzlast: 1.5, trennwand: 0.8, innenwand: 24,
   treppeLaenge: 4, treppeBreite: 2.2, bodenplatte: 20, gruendung: 1, sohlwiderstand: 200,
+  streifenBreite: null, mitteBreite: null, mitteHoehe: null, mitteStreifen: false,
   oeffnungen: [{ geschoss: "OG", ort: "aussen", breite: 1.51, oberkante: 2.16, dicke: 30, anzahl: 4 }]
 };
 const g = geschosseBerechnen(mitLage, d, geschoss, r, geschossplan);
@@ -213,8 +214,14 @@ pruefe(16, "Stütze Mitte, EG: Breite in m", 0.3, g.eg.stuetzeMitte.b);
 pruefe(16, "Stütze Mitte, EG: Tragfähigkeit in kN", 984.099, g.eg.stuetzeMitte.NRd);
 
 // Test 17: Gründung
-pruefe(17, "Breite Streifenfundament in m", 0.9, g.fundamente.streifen);
-pruefe(17, "Seite Einzelfundament in m", 2.1, g.fundamente.seite);
+pruefe(17, "Breite Streifen unter Traufwänden in m", 0.9, g.fundamente.traufe.b);
+pruefe(17, "Last auf Streifen unter Giebelwänden in kN/m", 102.431, g.fundamente.giebel.q);
+pruefe(17, "Breite Streifen unter Giebelwänden in m", 0.6, g.fundamente.giebel.b);
+pruefe(17, "Seite Einzelfundament in m", 2.2, g.fundamente.mitte.b);
+const eigeneMasse = geschosseBerechnen(mitLage, d, geschoss, r, { ...geschossplan, streifenBreite: 50, mitteStreifen: true, mitteBreite: 150, mitteHoehe: 50 }).fundamente;
+pruefe(17, "Eigene Maße: nötig unter Traufwänden in kN/m²", 317.388, eigeneMasse.traufe.noetig);
+pruefe(17, "Eigene Maße: nötig in der Mitte in kN/m²", 169.213, eigeneMasse.mitte.noetig);
+pruefe(17, "Eigene Maße reichen bei 200 kN/m²", false, eigeneMasse.passt);
 
 // Test 18: Pfetten und Pfosten
 const holz = holzBerechnen(mitLage, d, r);
@@ -231,7 +238,7 @@ pruefe(19, "Decken in m³", 30.676, gruppen.Decken);
 pruefe(19, "Unterzüge in m³", 2.163, gruppen["Unterzüge"]);
 pruefe(19, "Stützen in m³", 4.687, gruppen["Stützen"]);
 pruefe(19, "Bodenplatte in m³", 17.098, gruppen.Bodenplatte);
-pruefe(19, "Fundamente in m³", 41.796, gruppen.Fundamente);
+pruefe(19, "Fundamente in m³", 41.44, gruppen.Fundamente);
 pruefe(19, "Sparren in m³", 2.109, holz[0].volumen);
 
 // Test 20: Falsche Eingaben im Bereich OG und EG
