@@ -192,4 +192,50 @@ pruefe(15, "Anzahl der Meldungen", 2, dachgeschossPruefen(mitLage, { ...geschoss
 pruefe(15, "Ringbalken im Giebel wird vom Fenster durchschnitten", true,
   dachgeschossBerechnen(mitLage, d, { ...geschoss, ringGiebel: true }).ring.unterbrochen);
 
+// Test 16: Decke, Unterzüge und Stützen
+const geschossplan = {
+  hoeheOG: 2.8, hoeheEG: 3, stuetzenabstand: 4, deckeMin: 18, ausbau: 1.5, nutzlast: 1.5, trennwand: 0.8, innenwand: 24,
+  treppeLaenge: 4, treppeBreite: 2.2, bodenplatte: 20, gruendung: 1, sohlwiderstand: 200,
+  oeffnungen: [{ geschoss: "OG", ort: "aussen", breite: 1.51, oberkante: 2.16, dicke: 30, anzahl: 4 }]
+};
+const g = geschosseBerechnen(mitLage, d, geschoss, r, geschossplan);
+pruefe(16, "Deckendicke in m", 0.2, g.og.decke.h);
+pruefe(16, "Deckenlast in kN/m²", 12.225, g.og.decke.p);
+pruefe(16, "Mittelpfosten auf der Decke in kN", 44.881, g.PMittel);
+pruefe(16, "Moment der Decke über der Mitte in kNm/m", 40.991, g.og.decke.MStuetze);
+pruefe(16, "Moment der Decke im Feld in kNm/m", 31.694, g.og.decke.MFeld);
+pruefe(16, "Moment Unterzug außen, OG in kNm", 57.059, g.og.aussen.biegung.M);
+pruefe(16, "Moment Unterzug Mitte, OG in kNm", 89.818, g.og.mitte.biegung.M);
+pruefe(16, "Höhe Unterzug Mitte in m", 0.35, g.og.mitte.h);
+pruefe(16, "Stütze außen, EG in kN", 411.079, g.eg.stuetzeAussen.N);
+pruefe(16, "Stütze Mitte, EG in kN", 703.368, g.eg.stuetzeMitte.N);
+pruefe(16, "Stütze Mitte, EG: Breite in m", 0.3, g.eg.stuetzeMitte.b);
+pruefe(16, "Stütze Mitte, EG: Tragfähigkeit in kN", 984.099, g.eg.stuetzeMitte.NRd);
+
+// Test 17: Gründung
+pruefe(17, "Breite Streifenfundament in m", 0.9, g.fundamente.streifen);
+pruefe(17, "Seite Einzelfundament in m", 2.1, g.fundamente.seite);
+
+// Test 18: Pfetten und Pfosten
+const holz = holzBerechnen(mitLage, d, r);
+const mittelpfette = holz.find(t => t.name === "Mittelpfetten"), mittelpfosten = holz.find(t => t.name === "Mittelpfosten");
+pruefe(18, "Mittelpfette in mm", "160 x 200", `${mittelpfette.b} x ${mittelpfette.h}`);
+pruefe(18, "Moment Mittelpfette in kNm", 15.335, mittelpfette.M);
+pruefe(18, "Ausnutzung Mittelpfette (Durchbiegung Anfang)", 0.966, mittelpfette.ausnutzung);
+pruefe(18, "Mittelpfosten in mm", 140, mittelpfosten.b);
+pruefe(18, "Ausnutzung Mittelpfosten (Druck quer zur Faser)", 0.949, mittelpfosten.ausnutzung);
+
+// Test 19: Mengen
+const beton = betonmengen(mitLage, geschoss, r, geschossplan, g), gruppen = gruppensummen(beton);
+pruefe(19, "Decken in m³", 30.676, gruppen.Decken);
+pruefe(19, "Unterzüge in m³", 2.163, gruppen["Unterzüge"]);
+pruefe(19, "Stützen in m³", 4.687, gruppen["Stützen"]);
+pruefe(19, "Bodenplatte in m³", 17.098, gruppen.Bodenplatte);
+pruefe(19, "Fundamente in m³", 41.796, gruppen.Fundamente);
+pruefe(19, "Sparren in m³", 2.109, holz[0].volumen);
+
+// Test 20: Falsche Eingaben im Bereich OG und EG
+pruefe(20, "Leere Nutzlast und zu breite Treppe: Meldungen", 2,
+  geschossePruefen(mitLage, { ...geschossplan, nutzlast: NaN, treppeBreite: 4.5 }).length);
+
 document.getElementById("summe").textContent = `${bestanden} von ${gesamt} Prüfungen bestanden.`;

@@ -1,8 +1,8 @@
 # Tests und Änderungen
 
-Die Tests 1 bis 11 hat der KI-Agent am 25.12.2026 durchgeführt, die Tests 12 bis 15 am 29.12.2026, im Browser Chromium mit `index.html` und `tests.html`.
+Die Tests 1 bis 11 hat der KI-Agent am 25.12.2026 durchgeführt, die Tests 12 bis 20 am 29.12.2026, im Browser Chromium mit `index.html` und `tests.html`.
 Meine eigenen Tests stehen weiter unten.
-Ergebnis von `tests.html`: 80 von 80 Prüfungen bestanden.
+Ergebnis von `tests.html`: 106 von 106 Prüfungen bestanden.
 
 Wenn nichts anderes angegeben ist, gelten die Voreinstellungen: Überstand Traufe 0,5 m, Überstand Giebel 0,3 m,
 Sparrenabstand höchstens 0,8 m, Pfostenabstand höchstens 3,5 m, Stützweite höchstens 4,5 m,
@@ -171,6 +171,57 @@ Wandhöhe 2,5 m, Schneelastzone 1, Windzone 1, Höhe 100 m, Dachaufbau 0,85 kN/m
 
 **Beobachtet:** Wie erwartet. **Bestanden.**
 
+## Test 16: Decke, Unterzüge und Stützen
+**Ausprobiert:** Gebäude aus Test 14. Geschosshöhen 2,8 m und 3 m, Stützen höchstens 4 m auseinander, Fußboden 1,5, Nutzlast 1,5 und Trennwände 0,8 kN/m², Mittelwand 24 cm.
+
+**Erwartet (Handrechnung):**
+- Decke 20 cm: 1,35 × (25 × 0,2 + 1,5) + 1,5 × 2,3 = **12,225 kN/m²**, Stützweite 4 m. Mit 18 cm wäre l/d = 26,7, erlaubt sind 26.
+- Mittelpfosten: 1,25 × 3,33 × 2,693 × 4 = **44,88 kN**, 2,5 m neben der Achse. Mitwirkende Breite 0,2 + 2,5 × 2,5 × (1 − 2,5 ÷ 4) = 2,54 m.
+  Moment 44,88 × 2,5 × 1,5 ÷ 4 ÷ 2,54 = 16,54 kNm/m.
+- Decke über der Mitte: 12,225 × 4² ÷ 8 + 16,54 = **40,99 kNm/m**. Im Feld (0,0703 × 8,775 + 0,0957 × 3,45) × 4² + 16,54 = **31,69 kNm/m**.
+- Unterzug außen 30/30 cm: Decke 24,45 + Drempelwand 8,75 + Fußpfette 4,85 + Eigengewicht 3,04 = 41,08 kN/m, M = 41,08 × 3,33² ÷ 8 = **57,06 kNm**.
+- Unterzug Mitte 30/35 cm: 1,25 × 12,225 × 4 + 3,54 = 64,67 kN/m, M = **89,82 kNm**.
+- Stützen im EG: außen **411,1 kN**, Mitte **703,4 kN**. Mitte 30/30 cm: λ = 30,6, Ausmitte 2,66 + 0,76 cm,
+  0,3 × (0,3 − 2 × 0,0342) × 14,17 = **984 kN**. Mit 25/25 cm wären es nur 556 kN.
+
+**Beobachtet:** Alle Werte stimmen überein. **Bestanden.**
+
+## Test 17: Gründung
+**Ausprobiert:** Wie Test 16, Bodenplatte 20 cm, Sohle 1 m tief, Sohlwiderstand 200 kN/m².
+
+**Erwartet (Handrechnung):** Übrig für die Last: 200 − 1,35 × 25 × 0,8 = 173 kN/m².
+Streifen 145,2 ÷ 173 = 0,84 m, aufgerundet **0,9 m**. Einzelfundament √(761,7 ÷ 173) = 2,098 m, aufgerundet **2,1 m**.
+
+**Beobachtet:** Wie erwartet. **Bestanden.**
+
+## Test 18: Pfetten und Pfosten aus Holz
+**Ausprobiert:** Dach aus Test 12, Pfostenabstand 3,33 m.
+
+**Erwartet (Handrechnung):**
+- Mittelpfette: q = 2,693 × 4 + 0,27 = 11,04 kN/m, M = **15,34 kNm**. Bei 16/20 cm: σ = 14,38 N/mm² (erlaubt 16,62), Durchbiegung am Anfang 10,7 mm (erlaubt 11,1), also **96,6 %**.
+- Mittelpfosten: N = 1,25 × 11,04 × 3,33 = 46,0 kN. 14/14 cm, Druck quer zur Faser 46 006 ÷ (140 × 200) = 1,64 N/mm² (erlaubt 1,73), also **94,9 %**.
+
+**Beobachtet:** Alle Werte stimmen überein. **Bestanden.**
+
+## Test 19: Mengen
+**Ausprobiert:** Wie Test 16 und 17, Treppenöffnung 4 m × 2,2 m.
+
+**Erwartet (Handrechnung):**
+- Decken: 2 × 0,2 × (10,3 × 8,3 − 8,8) = **30,68 m³**.
+- Unterzüge unter der Decke: 2 × 10,3 × 0,3 × (2 × 0,10 + 0,15) = **2,16 m³**.
+- Stützen: 8 × 0,25 × 0,3 × (2,5 + 2,7) + 4 × 0,25² × 2,45 + 4 × 0,3² × 2,65 = **4,69 m³**.
+- Bodenplatte 0,2 × 85,49 = **17,10 m³**. Fundamente 0,9 × 0,8 × 36 + 4 × 2,1² × 0,9 = **41,80 m³**.
+- Sparren 30 × 5,49 × 0,08 × 0,16 = **2,11 m³**.
+
+**Beobachtet:** Alle Werte stimmen überein. **Bestanden.**
+
+## Test 20: Falsche Eingaben im Bereich OG und EG
+**Ausprobiert:** Leere Nutzlast und eine 4,5 m breite Treppenöffnung, das Deckenfeld ist nur 4 m breit.
+
+**Erwartet:** Zwei Meldungen.
+
+**Beobachtet:** Zwei Meldungen. **Bestanden.**
+
 ## Meine eigenen Tests
 Diese drei Tests habe ich selbst im Programm durchgeführt. Die Rechenwege stehen oben bei Test 1, Test 4 und Test 7.
 
@@ -247,3 +298,10 @@ Diese drei Tests habe ich selbst im Programm durchgeführt. Die Rechenwege stehe
 - **Nachher:** Ein zweiter Bereich bemisst Ringbalken, Drempelstützen und Stürze nach Eurocode 2 vor und nennt das Betonvolumen. Er warnt, wenn ein Fenster nicht unter die Dachschräge passt.
   Im Bereich Dach kann man beim Satteldach die Lage der Mittelpfette eingeben. Bleibt das Feld leer, sind alle Ergebnisse wie vorher.
 - **Grund:** Für ein ganzes Gebäude braucht man auch die Bauteile aus Stahlbeton. In einem Entwurf liegt die Mittelpfette oft nicht genau in der Mitte.
+
+### 29.12.2026: Neue Bereiche „OG und EG“ und „Mengen“
+- **Vorher:** Das Programm endete beim Dachgeschoss, und Holz- und Betonmengen fehlten.
+- **Auftrag an den Agenten:** derselbe wie beim Bereich Dachgeschoss: alles berechnen, was man für ein Bauprojekt braucht.
+- **Nachher:** Decken, Unterzüge, Stützen, Stürze und Fundamente werden vorbemessen. Der Bereich „Mengen“ nennt das Volumen je Bauteil und die Summen für Beton und Holz.
+  Pfetten und Pfosten bekommen einen Querschnitt. Das Wechseln der Bereiche steht jetzt in `start.js`.
+- **Grund:** Für einen Entwurf braucht man die Abmessungen und Mengen des ganzen Gebäudes.

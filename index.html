@@ -13,6 +13,8 @@
     <nav id="bereiche">
       <button type="button" data-bereich="dach" data-frage="Wie viele Pfosten, Sparren und Pfetten braucht mein Dach?">Dach</button>
       <button type="button" data-bereich="dachgeschoss" data-frage="Welche Drempelstützen, Ringbalken und Stürze braucht das Dachgeschoss?">Dachgeschoss</button>
+      <button type="button" data-bereich="geschosse" data-frage="Welche Decken, Unterzüge, Stützen, Stürze und Fundamente brauchen OG und EG?">OG und EG</button>
+      <button type="button" data-bereich="mengen" data-frage="Wie viel Beton und Holz steckt im ganzen Gebäude?">Mengen</button>
     </nav>
   </header>
   <main id="dach">
@@ -86,13 +88,51 @@
       <div id="ausgabe-dg"></div>
     </div>
   </main>
+  <main id="geschosse" hidden>
+    <form id="eingaben-gs" autocomplete="off">
+      <h2>Tragwerk</h2>
+      <label>Geschosshöhe OG <span><input name="hoeheOG" value="2,8" inputmode="decimal"> m</span></label>
+      <label>Geschosshöhe EG <span><input name="hoeheEG" value="3" inputmode="decimal"> m</span></label>
+      <label>Abstand der Stützen, höchstens <span><input name="stuetzenabstand" value="4" inputmode="decimal"> m</span></label>
+      <label>Deckendicke, mindestens <span><input name="deckeMin" value="18" inputmode="decimal"> cm</span></label>
+      <label>Mittelwand auf dem Unterzug <span><input name="innenwand" value="24" inputmode="decimal"> cm</span></label>
+      <label>Treppenöffnung, Länge <span><input name="treppeLaenge" value="4" inputmode="decimal"> m</span></label>
+      <label>Treppenöffnung, Breite <span><input name="treppeBreite" value="2,2" inputmode="decimal"> m</span></label>
+      <h2>Lasten auf der Decke</h2>
+      <label>Fußbodenaufbau <span><input name="ausbau" value="1,5" inputmode="decimal"> kN/m²</span></label>
+      <label>Nutzlast <span><input name="nutzlast" value="1,5" inputmode="decimal"> kN/m²</span></label>
+      <label>Leichte Trennwände <span><input name="trennwand" value="0,8" inputmode="decimal"> kN/m²</span></label>
+      <h2>Gründung</h2>
+      <label>Bodenplatte <span><input name="bodenplatte" value="20" inputmode="decimal"> cm</span></label>
+      <label>Sohle unter Oberkante Platte <span><input name="gruendung" value="1" inputmode="decimal"> m</span></label>
+      <label>Sohlwiderstand <span><input name="sohlwiderstand" value="200" inputmode="decimal"> kN/m²</span></label>
+      <h2>Fenster und Türen</h2>
+      <div id="wandoeffnungen"></div>
+      <button type="button" id="wandoeffnung-neu">Öffnung hinzufügen</button>
+      <p class="hinweis">Gebäude, Dach, Außenwand, Beton und Mauerwerk kommen aus den Bereichen Dach und Dachgeschoss. Der Sohlwiderstand ist eine Annahme und muss aus einem Baugrundgutachten kommen.</p>
+      <p class="hinweis">Vorbemessung für den Entwurf. Das Programm ersetzt keinen statischen Nachweis.</p>
+    </form>
+    <div>
+      <ul id="fehler-gs" class="fehlerliste" role="alert" hidden></ul>
+      <div id="ausgabe-gs"></div>
+    </div>
+  </main>
+  <main id="mengen" hidden>
+    <div id="ausgabe-mengen"></div>
+  </main>
   <script src="berechnung.js"></script>
   <script src="eurocode.js"></script>
   <script src="zeichnung.js"></script>
   <script src="isometrie.js"></script>
   <script src="stahlbeton.js"></script>
   <script src="dachgeschoss.js"></script>
+  <script src="geschosse.js"></script>
+  <script src="holz.js"></script>
+  <script src="mengen.js"></script>
   <script src="oberflaeche.js"></script>
   <script src="oberflaeche-dachgeschoss.js"></script>
+  <script src="oberflaeche-geschosse.js"></script>
+  <script src="oberflaeche-mengen.js"></script>
+  <script src="start.js"></script>
 </body>
 </html>

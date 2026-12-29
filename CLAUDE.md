@@ -1,6 +1,6 @@
 # Bauingenieurassistent
 
-Der erste Bereich ist „Dach“. Am 29.12.2026 kam der Bereich „Dachgeschoss“ dazu. Weitere Bereiche sollen folgen.
+Der erste Bereich ist „Dach“. Am 29.12.2026 kamen „Dachgeschoss“, „OG und EG“ und „Mengen“ dazu.
 
 Diese Datei wurde vor dem Programmieren geschrieben. Die Auswahl der Dachform, die
 Vorbemessung nach Eurocode und die Isometrie kamen am 25.12.2026 dazu
@@ -17,6 +17,8 @@ wie viel Holz ein Dach ungefähr braucht. Vorwissen über Dachkonstruktionen ist
 - Für die Sparren einen Querschnitt nach Eurocode vorbemessen (Deutschland, mit Nationalem Anhang).
 - Zu jedem Ergebnis den Rechenweg mit den eigenen Zahlen lesen.
 - Im Dachgeschoss Ringbalken, Drempelstützen und Stürze aus Stahlbeton vorbemessen und ihr Betonvolumen sehen.
+- Im OG und EG Decken, Unterzüge, Stützen, Stürze und Fundamente vorbemessen.
+- Beton- und Holzmengen je Bauteil und als Summe für das ganze Gebäude sehen.
 - Das Dach in einer maßstäblichen Zeichnung (Querschnitt und Draufsicht) und als Isometrie sehen, die man mit der Maus um 360° drehen kann.
 
 ## Woran erkenne ich, dass es seinen Zweck erfüllt?
@@ -27,7 +29,8 @@ wie viel Holz ein Dach ungefähr braucht. Vorwissen über Dachkonstruktionen ist
 5. Das Programm startet ohne Installation und ohne Internet.
 
 6. Der vorgeschlagene Sparrenquerschnitt stimmt mit einer Handrechnung nach Eurocode überein.
-7. Ringbalken, Drempelstützen und Stürze stimmen mit einer Handrechnung überein.
+7. Alle Bauteile aus Stahlbeton, die Pfetten und die Pfosten stimmen mit einer Handrechnung überein.
+8. In den Mengen zählt kein Beton doppelt.
 
 ## Vorgaben für den Agenten
 - Alle Dachformen werden als Pfettendach gerechnet.
@@ -48,5 +51,5 @@ wie viel Holz ein Dach ungefähr braucht. Vorwissen über Dachkonstruktionen ist
 - Bei jeder Änderung `TESTS.md` pflegen: Testergebnisse und Abschnitt „Änderungen“ mit Datum und Grund.
 
 ## Grenzen
-Das Programm zählt Bauteile und bemisst Sparren, Ringbalken, Drempelstützen und Stürze vor. Pfetten, Pfosten, Gratsparren, Verbindungen,
+Das Programm zählt Bauteile und bemisst sie überschlägig vor. Gratsparren, Verbindungen, Treppe, Durchstanzen, Bewehrung der Fundamente,
 Windsog und Aussteifung prüft es nicht. Es ersetzt keinen statischen Nachweis. Dieser Hinweis muss im Programm sichtbar sein.

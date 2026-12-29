@@ -173,6 +173,5 @@ mausdrehungEinrichten(document.getElementById("isometrie"));
 document.getElementById("links-drehen").addEventListener("click", () => ansichtDrehen(-90));
 document.getElementById("rechts-drehen").addEventListener("click", () => ansichtDrehen(90));
 
-formular.addEventListener("input", () => { aktualisieren(); dachgeschossZeigen(); });
+formular.addEventListener("input", () => allesZeigen());   // steht in start.js
 formular.addEventListener("submit", ereignis => ereignis.preventDefault());
-aktualisieren();

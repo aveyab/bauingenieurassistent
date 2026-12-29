@@ -13,6 +13,12 @@
 !oberflaeche.js
 !stahlbeton.js
 !dachgeschoss.js
+!geschosse.js
+!holz.js
+!mengen.js
+!start.js
+!oberflaeche-geschosse.js
+!oberflaeche-mengen.js
 !oberflaeche-dachgeschoss.js
 !zeichnung.js
 !tests.js

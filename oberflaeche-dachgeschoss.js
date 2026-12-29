@@ -1,4 +1,4 @@
-// Oberfläche für den Bereich Dachgeschoss und die Auswahl der Bereiche.
+// Oberfläche für den Bereich Dachgeschoss.
 
 const formularDg = document.getElementById("eingaben-dg");
 let dachgeschoss = null;     // letztes gültiges Ergebnis { dg, r }
@@ -154,25 +154,12 @@ function traufseiteZeichnen(e, dg, r) {
   return `<figure class="breit"><figcaption>Traufseite (zweimal vorhanden)</figcaption><svg viewBox="0 0 1100 ${boden + 40}" role="img" aria-label="Ansicht der Drempelwand">${bild}</svg></figure>`;
 }
 
-// Wechselt den sichtbaren Bereich.
-function bereichZeigen(name) {
-  for (const knopf of document.querySelectorAll("#bereiche button")) {
-    const aktiv = knopf.dataset.bereich === name;
-    document.getElementById(knopf.dataset.bereich).hidden = !aktiv;
-    knopf.setAttribute("aria-current", aktiv);
-    if (aktiv) document.getElementById("frage").textContent = knopf.dataset.frage;
-  }
-}
-document.getElementById("bereiche").addEventListener("click", ereignis => {
-  if (ereignis.target.dataset.bereich) bereichZeigen(ereignis.target.dataset.bereich);
-});
-
 // Eingaben: Die Öffnungen werden zuerst in die Liste übernommen, dann wird gerechnet.
 formularDg.addEventListener("input", ereignis => {
   const { nr, feld } = ereignis.target.dataset;
   if (nr !== undefined) oeffnungen[nr][feld] = ereignis.target.value;
   if (feld === "ort") oeffnungenZeigen();
-  dachgeschossZeigen();
+  allesZeigen();
 });
 formularDg.addEventListener("submit", ereignis => ereignis.preventDefault());
 formularDg.addEventListener("click", ereignis => {
@@ -181,9 +168,5 @@ formularDg.addEventListener("click", ereignis => {
   else if (ereignis.target.id === "oeffnung-neu") oeffnungen.push({ ...oeffnungen[0] || { ort: "innen", breite: "0,885", hoehe: "2,01", bruestung: "0", abstand: "0", dicke: "11,5", anzahl: "1" } });
   else return;
   oeffnungenZeigen();
-  dachgeschossZeigen();
+  allesZeigen();
 });
-
-bereichZeigen("dach");
-oeffnungenZeigen();
-dachgeschossZeigen();
