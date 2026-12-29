@@ -1,8 +1,8 @@
 # Tests und Änderungen
 
-Die Tests 1 bis 11 hat der KI-Agent am 25.12.2026 durchgeführt, im Browser Chromium mit `index.html` und `tests.html`.
+Die Tests 1 bis 11 hat der KI-Agent am 25.12.2026 durchgeführt, die Tests 12 bis 15 am 29.12.2026, im Browser Chromium mit `index.html` und `tests.html`.
 Meine eigenen Tests stehen weiter unten.
-Ergebnis von `tests.html`: 58 von 58 Prüfungen bestanden.
+Ergebnis von `tests.html`: 80 von 80 Prüfungen bestanden.
 
 Wenn nichts anderes angegeben ist, gelten die Voreinstellungen: Überstand Traufe 0,5 m, Überstand Giebel 0,3 m,
 Sparrenabstand höchstens 0,8 m, Pfostenabstand höchstens 3,5 m, Stützweite höchstens 4,5 m,
@@ -126,6 +126,51 @@ Wandhöhe 2,5 m, Schneelastzone 1, Windzone 1, Höhe 100 m, Dachaufbau 0,85 kN/m
 
 **Beobachtet:** Keine Abweichung. **Bestanden.**
 
+## Test 12: Lage der Mittelpfette
+**Ausprobiert:** Dach aus Test 1, Mittelpfette 2,5 m neben der Wandachse. Danach 3,8 m und ein leeres Feld.
+
+**Erwartet (Handrechnung):**
+- Längstes Sparrenfeld 2,5 ÷ cos 35° = **3,05 m**, Höhe der Mittelpfette 2,5 × tan 35° = **1,75 m**, weiterhin 5 Pfetten.
+- 3,8 m liegt zu nah am First: eine Meldung. Leeres Feld: Mittelpfette in der Mitte bei 2 m, wie bisher.
+
+**Beobachtet:** Wie erwartet. **Bestanden.**
+
+## Test 13: Ringbalken und Drempelstützen
+**Ausprobiert:** Dach aus Test 12, Drempel 1,2 m, Außenwand 30 cm, Drempelstützen höchstens 4 m auseinander, C25/30.
+
+**Erwartet (Handrechnung):**
+- Wind auf das Dach 0,7 × 0,50 × 2,80 = 0,980 kN/m, auf den halben Drempel 1,1 × 0,50 × 1,2 ÷ 2 = 0,330 kN/m.
+  Bemessungslast 1,5 × 1,310 = **1,965 kN/m**.
+- 10 ÷ 4 = 2,5, also 3 Felder zu 3,33 m und 2 × 4 = **8 Stützen**.
+- Ringbalken 30/20 cm: M = 1,965 × 3,33² ÷ 8 = **2,73 kNm**. Länge 2 × (10 + 0,3) = 20,6 m, Beton 20,6 × 0,3 × 0,2 = **1,236 m³**.
+- Drempelstütze 25/30 cm: M = 1,965 × 3,33 × 1,2 = **7,86 kNm**, d = 30 − 6 = 24 cm.
+  μ = 0,00786 ÷ (0,25 × 0,24² × 14,17) = 0,0385, As = **0,77 cm²**.
+  Mindestbewehrung 2,6 × 0,25 × 0,3² ÷ 6 ÷ (0,9 × 0,24 × 500) = **0,90 cm²**. Beton 8 × 0,25 × 0,3 × 1,0 = **0,60 m³**.
+
+**Beobachtet:** Alle Werte stimmen überein. **Bestanden.**
+
+## Test 14: Stürze
+**Ausprobiert:** Wie Test 13. Giebelfenster 2,01 m × 1,26 m, Brüstung 0,9 m, 1,8 m neben der Achse, dazu 4 Innentüren 0,885 m × 2,01 m in 11,5 cm dicken Wänden.
+
+**Erwartet (Handrechnung):**
+- Dach: 1,35 × 1,124 + 1,5 × (0,433 + 0,35) = **2,693 kN/m²**.
+- Einflusslänge der Pfetten 3,33 ÷ 2 + 0,3 + 0,3² ÷ (2 × 3,33) = 1,980 m.
+  Mittelpfette (2,693 × 4 + 0,27) × 1,980 = 21,86 kN, Firstpfette (2,693 × 1,5 + 0,27) × 1,980 = 8,53 kN, zusammen **30,40 kN**.
+- Sturz 30/25 cm, Stützweite 2,01 + 0,2 = 2,21 m. Mauerwerk 1,35 × 18 × 0,3 × 1,914 = 13,95 kN/m, Sturz 1,35 × 25 × 0,3 × 0,25 = 2,53 kN/m.
+  M = 16,48 × 2,21² ÷ 8 + 30,40 × 2,21 ÷ 4 = **26,86 kNm**, d = 19 cm, As = **3,60 cm²**.
+- Mit 20 cm Höhe wäre l/d = 2,21 ÷ 0,14 = 15,8, erlaubt sind 14. Deshalb **25 cm**.
+- Das Auflager endet 1,6 m neben der Achse. Dort ist das Dach 1,2 + 1,6 × tan 35° = 2,32 m hoch, die Oberkante des Sturzes liegt bei 2,41 m. Es muss eine **Warnung** kommen.
+- Innentüren: 4 × 1,285 × 0,115 × 0,2 = **0,118 m³**.
+
+**Beobachtet:** Alle Werte stimmen überein, die Warnung erscheint. **Bestanden.**
+
+## Test 15: Falsche Eingaben im Dachgeschoss
+**Ausprobiert:** Leere Drempelhöhe und ein 2 m breites Fenster, das 7 m neben der Achse beginnt (Giebel 8 m breit). Danach Ringbalken auch im Giebel, mit dem Fenster aus Test 14.
+
+**Erwartet:** Zwei Meldungen. Danach die Warnung, dass das Fenster den Ringbalken durchschneidet.
+
+**Beobachtet:** Wie erwartet. **Bestanden.**
+
 ## Meine eigenen Tests
 Diese drei Tests habe ich selbst im Programm durchgeführt. Die Rechenwege stehen oben bei Test 1, Test 4 und Test 7.
 
@@ -195,3 +240,10 @@ Diese drei Tests habe ich selbst im Programm durchgeführt. Die Rechenwege stehe
 - **Auftrag an den Agenten:** „Mir gefällt Dachplaner-Name nicht. Nenne das jetzt Bauingenieurassistent. Ich will mein Projekt weiterentwickeln und nicht nur Dachmanager, sondern auch alle anderen.“
 - **Nachher:** Das Programm heißt „Bauingenieurassistent“. Die Dachberechnung ist sein erster Bereich „Dach“. An der Berechnung hat sich nichts geändert.
 - **Grund:** Das Programm soll später mehr können als Dächer, dazu passt der alte Name nicht.
+
+### 29.12.2026: Neuer Bereich „Dachgeschoss“
+- **Vorher:** Das Programm berechnete nur das Dach aus Holz.
+- **Auftrag an den Agenten:** „ich will, dass mein Dachplaner alles was ich fürs Projekt brauche berechnen kann, wie zb Drempelstütze, Ringbalken, sämtliche Stütze usw.“
+- **Nachher:** Ein zweiter Bereich bemisst Ringbalken, Drempelstützen und Stürze nach Eurocode 2 vor und nennt das Betonvolumen. Er warnt, wenn ein Fenster nicht unter die Dachschräge passt.
+  Im Bereich Dach kann man beim Satteldach die Lage der Mittelpfette eingeben. Bleibt das Feld leer, sind alle Ergebnisse wie vorher.
+- **Grund:** Für ein ganzes Gebäude braucht man auch die Bauteile aus Stahlbeton. In einem Entwurf liegt die Mittelpfette oft nicht genau in der Mitte.

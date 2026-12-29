@@ -151,4 +151,45 @@ while (daecher < 3000) {
 pruefe(11, "Dächer mit zu großem Abstand (von 3000)", 0, abstandZuGross);
 pruefe(11, "Dächer mit falscher Draufsicht (von 3000)", 0, falscheDraufsicht);
 
+// Test 12: Lage der Mittelpfette selbst festlegen
+const mitLage = { ...standard, mittelpfette: 2.5 };
+d = dachBerechnen(mitLage);
+pruefe(12, "Längstes Sparrenfeld in m", 3.052, d.laengstesFeld);
+pruefe(12, "Höhe der Mittelpfette in m", 1.751, d.mittelpfetten[0].hoehe);
+pruefe(12, "Pfetten", 5, d.pfettenAnzahl);
+pruefe(12, "Mittelpfette bei 3,8 m: gemeldete Felder", "mittelpfette", eingabenPruefen({ ...standard, mittelpfette: 3.8 }).map(f => f.feld).join(", "));
+pruefe(12, "Leeres Feld: Mittelpfette in der Mitte in m", 2, dachBerechnen({ ...standard, mittelpfette: null }).mittelpfetten[0].abstand);
+
+// Test 13: Ringbalken und Drempelstützen
+const geschoss = {
+  drempel: 1.2, wanddicke: 30, stuetzenabstand: 4, wandwichte: 18, beton: "C25/30", ringGiebel: false,
+  oeffnungen: [{ ort: "giebel1", breite: 2.01, hoehe: 1.26, bruestung: 0.9, abstand: 1.8 },
+               { ort: "innen", breite: 0.885, hoehe: 2.01, dicke: 11.5, anzahl: 4 }]
+};
+let r = dachgeschossBerechnen(mitLage, d, geschoss);
+pruefe(13, "Waagerechte Bemessungslast in kN/m", 1.965, r.wd);
+pruefe(13, "Drempelstützen", 8, r.stuetze.anzahl);
+pruefe(13, "Moment Ringbalken in kNm", 2.730, r.ring.biegung.M);
+pruefe(13, "Moment Drempelstütze in kNm", 7.862, r.stuetze.biegung.M);
+pruefe(13, "Nötige Bewehrung Drempelstütze in cm²", 0.769, r.stuetze.biegung.asStatik);
+pruefe(13, "Mindestbewehrung Drempelstütze in cm²", 0.903, r.stuetze.biegung.asMin);
+pruefe(13, "Beton Ringbalken in m³", 1.236, r.ring.volumen);
+pruefe(13, "Beton Drempelstützen in m³", 0.6, r.stuetze.volumen);
+
+// Test 14: Stürze
+const sturz = r.stuerze[0];
+pruefe(14, "Dachlast in kN/m²", 2.693, r.last.qd);
+pruefe(14, "Pfetten über dem Fenster in kN", 30.397, sturz.balken.P);
+pruefe(14, "Sturzhöhe in m", 0.25, sturz.balken.h);
+pruefe(14, "Moment in kNm", 26.858, sturz.balken.biegung.M);
+pruefe(14, "Nötige Bewehrung in cm²", 3.600, sturz.balken.biegung.asStatik);
+pruefe(14, "Sturz passt unter die Dachschräge", false, sturz.unterDach);
+pruefe(14, "Innentüren: Beton für 4 Stürze in m³", 0.118, r.stuerze[1].volumen);
+
+// Test 15: Falsche Eingaben im Dachgeschoss
+pruefe(15, "Anzahl der Meldungen", 2, dachgeschossPruefen(mitLage, { ...geschoss, drempel: NaN,
+  oeffnungen: [{ ort: "giebel1", breite: 2, hoehe: 1, bruestung: 0, abstand: 7 }] }).length);
+pruefe(15, "Ringbalken im Giebel wird vom Fenster durchschnitten", true,
+  dachgeschossBerechnen(mitLage, d, { ...geschoss, ringGiebel: true }).ring.unterbrochen);
+
 document.getElementById("summe").textContent = `${bestanden} von ${gesamt} Prüfungen bestanden.`;

@@ -67,3 +67,26 @@ button:focus-visible { outline: 2px solid var(--pfetten); outline-offset: 1px; }
 svg .wandflaeche { fill: #eceff0; stroke: #98a2a8; stroke-width: 1.5; }
 #isometrie { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 #isometrie:active { cursor: grabbing; }
+main[hidden] { display: none; }
+nav { display: flex; gap: 8px; margin-top: 12px; }
+nav button { font-size: 16px; padding: 8px 18px; }
+nav button[aria-current="true"] { background: var(--pfetten); border-color: var(--pfetten); color: #fff; }
+.karten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.karte.beton .zahl { font-size: 32px; }
+.nicht-ok { color: #b3261e; font-weight: 600; }
+.karte .nicht-ok { margin: 4px 0; }
+.kasten { margin-top: 16px; background: #fff; border: 1px solid var(--linie); border-radius: 8px; padding: 16px 18px; overflow-x: auto; }
+.kasten h2 { margin: 0; font-size: 17px; }
+.kasten table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+.kasten th, .kasten td { text-align: left; vertical-align: top; padding: 5px 12px 5px 0; border-bottom: 1px solid var(--linie); }
+.kasten summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.kasten li { font-size: 14px; margin: 6px 0; }
+.oeffnung { display: block; border: 1px solid var(--linie); border-radius: 6px; padding: 4px 10px 10px; margin: 10px 0; }
+#dachgeschoss label span { width: 140px; flex: none; }
+#dachgeschoss select { width: 130px; }
+#fehler-dg { margin: 0; padding: 14px 18px 14px 36px; background: #fdeeec; border: 1px solid #b3261e; border-radius: 8px; }
+svg .oeffnungsflaeche { fill: #fff; stroke: #98a2a8; stroke-width: 1.5; }
+svg .sturz, svg .ringbalken { fill: var(--pfetten); }
+svg .sturz.falsch { fill: #b3261e; }
+svg .drempelstuetze { fill: var(--pfosten); }
+@media (max-width: 1000px) { .karten { grid-template-columns: 1fr; } }

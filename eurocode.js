@@ -61,7 +61,7 @@ function windlast(e) {
 function querschnittPruefen(e, d, b, h) {
   const cos = Math.cos(e.neigung * Math.PI / 180);
   const abstand = d.sparrenAbstandIst;
-  const l = d.schraegeLaenge / d.stuetzFelder;     // Stützweite entlang der Schräge
+  const l = d.laengstesFeld;                       // Stützweite entlang der Schräge
   const kragarm = e.traufe / cos;                  // Dachüberstand entlang der Schräge
   const schnee = schneelast(e), wind = windlast(e);
 

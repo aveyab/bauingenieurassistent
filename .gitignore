@@ -11,5 +11,8 @@
 !eurocode.js
 !isometrie.js
 !oberflaeche.js
+!stahlbeton.js
+!dachgeschoss.js
+!oberflaeche-dachgeschoss.js
 !zeichnung.js
 !tests.js

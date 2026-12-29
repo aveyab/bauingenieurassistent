@@ -9,9 +9,13 @@
 <body>
   <header>
     <h1>Bauingenieurassistent</h1>
-    <p>Bereich Dach: Wie viele Pfosten, Sparren und Pfetten braucht mein Dach?</p>
+    <p id="frage"></p>
+    <nav id="bereiche">
+      <button type="button" data-bereich="dach" data-frage="Wie viele Pfosten, Sparren und Pfetten braucht mein Dach?">Dach</button>
+      <button type="button" data-bereich="dachgeschoss" data-frage="Welche Drempelstützen, Ringbalken und Stürze braucht das Dachgeschoss?">Dachgeschoss</button>
+    </nav>
   </header>
-  <main>
+  <main id="dach">
     <form id="eingaben" autocomplete="off">
       <fieldset>
         <legend>Dachform</legend>
@@ -32,6 +36,7 @@
       <label>Zwischen Sparren <span><input name="sparrenabstand" value="0,8" inputmode="decimal"> m</span></label>
       <label>Zwischen Pfosten <span><input name="pfostenabstand" value="3,5" inputmode="decimal"> m</span></label>
       <label>Stützweite der Sparren <span><input name="stuetzweite" value="4,5" inputmode="decimal"> m</span></label>
+      <label id="feld-mittelpfette">Mittelpfette ab Wandachse <span><input name="mittelpfette" value="" inputmode="decimal" placeholder="auto"> m</span></label>
       <h2>Standort und Lasten</h2>
       <label>Schneelastzone <span><select name="schneezone"><option>1</option><option>1a</option><option>2</option><option>2a</option><option>3</option></select></span></label>
       <label>Windzone (Binnenland) <span><select name="windzone"><option>1</option><option>2</option><option>3</option><option>4</option></select></span></label>
@@ -60,10 +65,34 @@
       </div>
     </div>
   </main>
+  <main id="dachgeschoss" hidden>
+    <form id="eingaben-dg" autocomplete="off">
+      <h2>Drempel</h2>
+      <label>Drempelhöhe <span><input name="drempel" value="1" inputmode="decimal"> m</span></label>
+      <label>Dicke der Außenwand <span><input name="wanddicke" value="30" inputmode="decimal"> cm</span></label>
+      <label>Abstand Drempelstützen, höchstens <span><input name="stuetzenabstand" value="4" inputmode="decimal"> m</span></label>
+      <label>Ringbalken auch im Giebel <span><input type="checkbox" name="ringGiebel"></span></label>
+      <h2>Baustoffe</h2>
+      <label>Beton <span><select name="beton"><option>C20/25</option><option selected>C25/30</option><option>C30/37</option></select></span></label>
+      <label>Mauerwerk <span><input name="wandwichte" value="18" inputmode="decimal"> kN/m³</span></label>
+      <h2>Fenster und Türen</h2>
+      <div id="oeffnungen"></div>
+      <button type="button" id="oeffnung-neu">Öffnung hinzufügen</button>
+      <p class="hinweis">Brüstung: Höhe vom Fußboden bis zur Unterkante. Abstand: von der Achse der linken Außenwand bis zur Öffnung. Gebäude, Dachneigung, Pfetten, Schnee und Wind kommen aus dem Bereich Dach.</p>
+      <p class="hinweis">Vorbemessung für den Entwurf. Das Programm ersetzt keinen statischen Nachweis.</p>
+    </form>
+    <div>
+      <ul id="fehler-dg" role="alert" hidden></ul>
+      <div id="ausgabe-dg"></div>
+    </div>
+  </main>
   <script src="berechnung.js"></script>
   <script src="eurocode.js"></script>
   <script src="zeichnung.js"></script>
   <script src="isometrie.js"></script>
+  <script src="stahlbeton.js"></script>
+  <script src="dachgeschoss.js"></script>
   <script src="oberflaeche.js"></script>
+  <script src="oberflaeche-dachgeschoss.js"></script>
 </body>
 </html>

@@ -42,7 +42,25 @@ function eingabenPruefen(e) {
   if (fehler.length === 0 && e.dachform === "walmdach" && e.laenge - e.breite < KUERZESTER_FIRST - 0.000001) {
     fehler.push({ feld: "laenge", text: "Beim Walmdach muss die Länge mindestens 0,5 m größer als die Breite sein, sonst bleibt kaum First übrig. Für ein quadratisches Gebäude passt das Zeltdach." });
   }
+  if (fehler.length === 0 && mittelpfetteVorgegeben(e)) fehler.push(...mittelpfettePruefen(e));
   return fehler;
+}
+
+// Beim Satteldach darf man die Lage der Mittelpfette selbst festlegen (waagerecht ab der Achse der Außenwand).
+// Ist das Feld leer, steht dort null, und das Programm verteilt die Mittelpfetten gleichmäßig.
+function mittelpfetteVorgegeben(e) {
+  return e.dachform === "satteldach" && e.mittelpfette !== null && e.mittelpfette !== undefined;
+}
+function mittelpfettePruefen(e) {
+  const groesstes = e.breite / 2 - 0.5;
+  if (!(e.mittelpfette >= 0.5 && e.mittelpfette <= groesstes)) {
+    return [{ feld: "mittelpfette", text: `Lage der Mittelpfette: Erlaubt sind 0,5 bis ${groesstes.toFixed(2).replace(".", ",")} m, oder das Feld bleibt leer.` }];
+  }
+  const laengstes = Math.max(e.mittelpfette, e.breite / 2 - e.mittelpfette) / Math.cos(e.neigung * Math.PI / 180);
+  if (laengstes > e.stuetzweite + 0.000001) {
+    return [{ feld: "mittelpfette", text: `Mit dieser Lage der Mittelpfette spannt der Sparren ${laengstes.toFixed(2).replace(".", ",")} m weit. Das ist mehr als die größte Stützweite.` }];
+  }
+  return [];
 }
 
 // Wie viele Felder braucht man, damit kein Feld größer als "groesstes" wird?
@@ -87,21 +105,27 @@ function grundlagenBerechnen(e) {
   // Das Pultdach steht unten und oben über, die anderen Dächer je Seite nur unten.
   const ueberstaende = istPultdach ? 2 * e.traufe : e.traufe;
   const schraegeLaenge = grundmass / Math.cos(winkel);
-  const stuetzFelder = felderZaehlen(schraegeLaenge, e.stuetzweite);
+  const vorgegeben = mittelpfetteVorgegeben(e);
+  const stuetzFelder = vorgegeben ? 2 : felderZaehlen(schraegeLaenge, e.stuetzweite);
 
   // Mittelpfetten teilen zu lange Sparren. "abstand" ist waagerecht von der Wand gemessen.
   const mittelpfetten = [];
   for (let i = 1; i < stuetzFelder; i++) {
-    const abstand = grundmass * i / stuetzFelder;
+    const abstand = vorgegeben ? e.mittelpfette : grundmass * i / stuetzFelder;
     mittelpfetten.push({ abstand, hoehe: abstand * Math.tan(winkel) });
   }
+
+  // Längstes Sparrenfeld entlang der Schräge, dafür wird der Sparren bemessen.
+  const laengstesFeld = vorgegeben
+    ? Math.max(e.mittelpfette, grundmass - e.mittelpfette) / Math.cos(winkel)
+    : schraegeLaenge / stuetzFelder;
 
   // Höchster Punkt über dem Boden. Beim Pultdach steigt der Überstand an der hohen Seite noch weiter.
   const firsthoehe = grundmass * Math.tan(winkel);
   const gebaeudehoehe = e.wandhoehe + firsthoehe + (istPultdach ? e.traufe * Math.tan(winkel) : 0);
 
   return {
-    grundmass, ueberstaende, schraegeLaenge, stuetzFelder, mittelpfetten, firsthoehe, gebaeudehoehe,
+    grundmass, ueberstaende, schraegeLaenge, stuetzFelder, laengstesFeld, mittelpfetten, firsthoehe, gebaeudehoehe,
     sparrenLaenge: (grundmass + ueberstaende) / Math.cos(winkel)
   };
 }

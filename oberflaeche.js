@@ -1,6 +1,7 @@
 // Oberfläche: Eingaben lesen und Ergebnisse anzeigen.
 
 const formular = document.getElementById("eingaben");
+let dach = null;   // letztes gültiges Dach { e, d }, die anderen Bereiche rechnen damit weiter
 
 function aktualisieren() {
   const e = {
@@ -10,25 +11,30 @@ function aktualisieren() {
     schneefang: formular.elements.schneefang.checked
   };
   for (const feld in EINGABEN) e[feld] = zahlLesen(formular.elements[feld].value);
+  const lage = formular.elements.mittelpfette.value;
+  e.mittelpfette = lage.trim() === "" ? null : zahlLesen(lage);
 
   // Felder, die es bei einer Dachform nicht gibt, ausblenden und fest belegen.
   document.getElementById("feld-laenge").hidden = e.dachform === "zeltdach";
   const hatGiebel = e.dachform === "satteldach" || e.dachform === "pultdach";
   document.getElementById("feld-ortgang").hidden = !hatGiebel;
+  document.getElementById("feld-mittelpfette").hidden = e.dachform !== "satteldach";
   if (e.dachform === "zeltdach") e.laenge = e.breite;    // quadratischer Grundriss
   if (!hatGiebel) e.ortgang = 0;                         // kein Giebel
 
   const fehler = eingabenPruefen(e);
-  for (const feld in EINGABEN) {
+  for (const feld of [...Object.keys(EINGABEN), "mittelpfette"]) {
     formular.elements[feld].classList.toggle("falsch", fehler.some(f => f.feld === feld));
   }
   const liste = document.getElementById("fehler");
   liste.innerHTML = fehler.map(f => `<li>${f.text}</li>`).join("");
   liste.hidden = fehler.length === 0;
   document.getElementById("ausgabe").hidden = fehler.length > 0;
+  dach = null;
   if (fehler.length > 0) return;   // mit falschen Eingaben wird nicht gerechnet
 
   const d = dachBerechnen(e);
+  dach = { e, d };
   kartenZeigen(e, d);
   eurocodeZeigen(e, d);
   isometrieZeichnen(e, d);
@@ -67,6 +73,9 @@ function wegSparrenlaenge(e, d) {
 }
 function wegMittelpfetten(e, d) {
   const schraege = `Schräge von der Wand bis zum First: ${m(d.grundmass)} ÷ cos ${String(e.neigung).replace(".", ",")}° = ${m(d.schraegeLaenge)} m.`;
+  if (mittelpfetteVorgegeben(e)) {
+    return [schraege, `Die Mittelpfette liegt ${m(e.mittelpfette)} m neben der Wandachse. Das längste Sparrenfeld ist ${m(d.laengstesFeld)} m, erlaubt sind ${m(e.stuetzweite)} m.`];
+  }
   return d.stuetzFelder === 1
     ? [schraege, `Das ist höchstens ${m(e.stuetzweite)} m, also keine Mittelpfetten nötig.`]
     : [schraege, `Das ist mehr als ${m(e.stuetzweite)} m, also ${d.stuetzFelder} Stützfelder. Dafür braucht jede Dachseite ${d.stuetzFelder - 1} Mittelpfette(n).`];
@@ -164,6 +173,6 @@ mausdrehungEinrichten(document.getElementById("isometrie"));
 document.getElementById("links-drehen").addEventListener("click", () => ansichtDrehen(-90));
 document.getElementById("rechts-drehen").addEventListener("click", () => ansichtDrehen(90));
 
-formular.addEventListener("input", aktualisieren);
+formular.addEventListener("input", () => { aktualisieren(); dachgeschossZeigen(); });
 formular.addEventListener("submit", ereignis => ereignis.preventDefault());
 aktualisieren();
